@@ -54,6 +54,8 @@ function Dashboard() {
               </div>
               <div className="border-t pt-4 space-y-2">
                 <Link to="/dashboard" className="block px-4 py-2 rounded bg-purple-100 text-purple-700 font-semibold">My Listings</Link>
+                <Link to="/verification" className="block px-4 py-2 rounded hover:bg-gray-100">Verification</Link>
+                <Link to="/safety-alerts" className="block px-4 py-2 rounded hover:bg-gray-100">Safety Alerts</Link>
                 <Link to="/profile" className="block px-4 py-2 rounded hover:bg-gray-100">Profile Settings</Link>
                 <button onClick={logout} className="block w-full text-left px-4 py-2 rounded hover:bg-gray-100 text-red-600">Logout</button>
               </div>
