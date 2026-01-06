@@ -669,6 +669,410 @@ async def search_listings(
 
 
 # ============================================================================
+# VERIFICATION ENDPOINTS
+# ============================================================================
+
+@api_router.post("/verification/id-document")
+async def submit_id_verification(
+    id_number: str,
+    document_text: str,
+    selfie_data: Optional[str] = None,
+    current_user: dict = Depends(get_current_user)
+):
+    """Submit ID document for verification"""
+    # Run AI verification
+    verification_result = await verify_id_document_ai(id_number, document_text, selfie_data)
+    
+    # Encrypt and store ID number
+    # TODO: Implement proper encryption
+    encrypted_id = base64.b64encode(id_number.encode()).decode()
+    
+    # Update user
+    await db.users.update_one(
+        {"id": current_user["id"]},
+        {"$set": {
+            "id_number_encrypted": encrypted_id,
+            "age_verified": verification_result["age_verified"],
+            "age_verified_date": datetime.now(timezone.utc).isoformat() if verification_result["age_verified"] else None,
+            "verification_status": "verified" if verification_result["verified"] else "pending",
+            "date_of_birth": verification_result["extracted_data"].get("birth_date")
+        }}
+    )
+    
+    # Store verification document
+    doc = {
+        "id": str(uuid.uuid4()),
+        "user_id": current_user["id"],
+        "verification_type": "individual_id",
+        "ai_confidence": verification_result["confidence"],
+        "ai_flags": verification_result["flags"],
+        "extracted_data": verification_result["extracted_data"],
+        "status": "verified" if verification_result["verified"] else "pending",
+        "submitted_at": datetime.now(timezone.utc).isoformat()
+    }
+    
+    await db.verification_documents.insert_one(doc)
+    
+    return {
+        "success": True,
+        "verified": verification_result["verified"],
+        "age_verified": verification_result["age_verified"],
+        "confidence": verification_result["confidence"],
+        "message": "Verification successful" if verification_result["verified"] else "Verification pending manual review",
+        "flags": verification_result["flags"]
+    }
+
+
+@api_router.post("/verification/business-document")
+async def submit_business_verification(
+    cipc_number: str,
+    company_name: str,
+    document_text: str,
+    current_user: dict = Depends(get_current_user)
+):
+    """Submit business document for verification"""
+    # Check if user profile is business type
+    if current_user.get("profile_type") != "business":
+        raise HTTPException(status_code=400, detail="User profile must be business type")
+    
+    # Run AI verification
+    verification_result = await verify_business_document_ai(cipc_number, company_name, document_text)
+    
+    # Update user business info
+    business_info = {
+        "company_name": company_name,
+        "cipc_number": cipc_number,
+        "verification_status": "verified" if verification_result["verified"] else "pending"
+    }
+    
+    await db.users.update_one(
+        {"id": current_user["id"]},
+        {"$set": {
+            "business_info": business_info,
+            "verification_status": "verified" if verification_result["verified"] else "pending"
+        }}
+    )
+    
+    # Store verification document
+    doc = {
+        "id": str(uuid.uuid4()),
+        "user_id": current_user["id"],
+        "verification_type": "business_cipc",
+        "ai_confidence": verification_result["confidence"],
+        "ai_flags": verification_result["flags"],
+        "extracted_data": verification_result["extracted_data"],
+        "status": "verified" if verification_result["verified"] else "pending",
+        "submitted_at": datetime.now(timezone.utc).isoformat()
+    }
+    
+    await db.verification_documents.insert_one(doc)
+    
+    return {
+        "success": True,
+        "verified": verification_result["verified"],
+        "confidence": verification_result["confidence"],
+        "requires_manual_review": verification_result.get("requires_manual_review", False),
+        "flags": verification_result["flags"]
+    }
+
+
+@api_router.get("/verification/status")
+async def get_verification_status(current_user: dict = Depends(get_current_user)):
+    """Get user's verification status"""
+    return {
+        "verification_status": current_user.get("verification_status", "unverified"),
+        "age_verified": current_user.get("age_verified", False),
+        "profile_type": current_user.get("profile_type"),
+        "business_verified": current_user.get("business_info", {}).get("verification_status") == "verified" if current_user.get("profile_type") == "business" else None
+    }
+
+
+# ============================================================================
+# SAFETY ALERTS ENDPOINTS
+# ============================================================================
+
+@api_router.post("/safety-alerts", response_model=SuccessResponse, status_code=status.HTTP_201_CREATED)
+async def create_safety_alert(
+    alert_data: SafetyAlertCreate,
+    current_user: dict = Depends(get_current_user)
+):
+    """Create a new safety alert"""
+    # Check if user is verified (optional but recommended)
+    # For now, allow all users to post alerts
+    
+    alert = SafetyAlert(
+        reporter_id=current_user["id"],
+        **alert_data.model_dump()
+    )
+    
+    # Insert to database
+    alert_dict = alert.model_dump()
+    alert_dict['created_at'] = alert_dict['created_at'].isoformat()
+    alert_dict['updated_at'] = alert_dict['updated_at'].isoformat()
+    
+    await db.safety_alerts.insert_one(alert_dict)
+    
+    return SuccessResponse(
+        message="Safety alert created successfully",
+        data={"alert_id": alert.id}
+    )
+
+
+@api_router.get("/safety-alerts")
+async def get_safety_alerts(
+    alert_type: Optional[AlertType] = None,
+    lat: Optional[float] = None,
+    lng: Optional[float] = None,
+    radius_km: Optional[float] = 10.0,
+    page: int = Query(1, ge=1),
+    limit: int = Query(20, ge=1, le=100)
+):
+    """Get safety alerts with optional filtering"""
+    query = {"status": "active"}
+    
+    if alert_type:
+        query["alert_type"] = alert_type
+    
+    # TODO: Implement geospatial query for radius filtering
+    # For now, return all active alerts
+    
+    total = await db.safety_alerts.count_documents(query)
+    skip = (page - 1) * limit
+    
+    cursor = db.safety_alerts.find(query, {"_id": 0}).sort("created_at", -1).skip(skip).limit(limit)
+    alerts = await cursor.to_list(length=limit)
+    
+    return {
+        "total": total,
+        "page": page,
+        "limit": limit,
+        "alerts": alerts
+    }
+
+
+@api_router.get("/safety-alerts/{alert_id}")
+async def get_safety_alert(alert_id: str):
+    """Get single safety alert"""
+    alert = await db.safety_alerts.find_one({"id": alert_id}, {"_id": 0})
+    
+    if not alert:
+        raise HTTPException(status_code=404, detail="Alert not found")
+    
+    # Increment view count
+    await db.safety_alerts.update_one(
+        {"id": alert_id},
+        {"$inc": {"view_count": 1}}
+    )
+    
+    return alert
+
+
+@api_router.put("/safety-alerts/{alert_id}/resolve")
+async def resolve_safety_alert(
+    alert_id: str,
+    current_user: dict = Depends(get_current_user)
+):
+    """Mark alert as resolved (reporter or moderator only)"""
+    alert = await db.safety_alerts.find_one({"id": alert_id}, {"_id": 0})
+    
+    if not alert:
+        raise HTTPException(status_code=404, detail="Alert not found")
+    
+    # Check if user is reporter or moderator
+    if alert["reporter_id"] != current_user["id"] and not current_user.get("is_moderator"):
+        raise HTTPException(status_code=403, detail="Not authorized")
+    
+    await db.safety_alerts.update_one(
+        {"id": alert_id},
+        {"$set": {
+            "status": "resolved",
+            "resolved_at": datetime.now(timezone.utc).isoformat(),
+            "updated_at": datetime.now(timezone.utc).isoformat()
+        }}
+    )
+    
+    return SuccessResponse(message="Alert marked as resolved")
+
+
+# ============================================================================
+# MESSAGING ENDPOINTS
+# ============================================================================
+
+@api_router.post("/messages", response_model=SuccessResponse, status_code=status.HTTP_201_CREATED)
+async def send_message(
+    message_data: MessageCreate,
+    current_user: dict = Depends(get_current_user)
+):
+    """Send a message to another user"""
+    # Check if recipient exists
+    recipient = await db.users.find_one({"id": message_data.recipient_id}, {"_id": 0})
+    if not recipient:
+        raise HTTPException(status_code=404, detail="Recipient not found")
+    
+    # Run AI moderation
+    moderation_result = await moderate_message_content_ai(message_data.content)
+    
+    if not moderation_result["approved"]:
+        raise HTTPException(
+            status_code=400,
+            detail=f"Message blocked: {', '.join(moderation_result['flags'])}"
+        )
+    
+    # Create conversation ID (sort user IDs to ensure same conversation for both directions)
+    user_ids = sorted([current_user["id"], message_data.recipient_id])
+    conversation_id = f"{user_ids[0]}_{user_ids[1]}"
+    if message_data.listing_id:
+        conversation_id += f"_{message_data.listing_id}"
+    
+    # Create message
+    message = Message(
+        conversation_id=conversation_id,
+        sender_id=current_user["id"],
+        recipient_id=message_data.recipient_id,
+        listing_id=message_data.listing_id,
+        content=message_data.content,
+        moderation_status="approved" if moderation_result["approved"] else "blocked",
+        moderation_flags=moderation_result["flags"]
+    )
+    
+    # Insert to database
+    message_dict = message.model_dump()
+    message_dict['created_at'] = message_dict['created_at'].isoformat()
+    
+    await db.messages.insert_one(message_dict)
+    
+    return SuccessResponse(
+        message="Message sent successfully",
+        data={"message_id": message.id}
+    )
+
+
+@api_router.get("/messages/conversations")
+async def get_conversations(current_user: dict = Depends(get_current_user)):
+    """Get user's conversations"""
+    # Find all conversations where user is sender or recipient
+    query = {
+        "$or": [
+            {"sender_id": current_user["id"]},
+            {"recipient_id": current_user["id"]}
+        ]
+    }
+    
+    # Get unique conversation IDs
+    cursor = db.messages.find(query, {"_id": 0, "conversation_id": 1, "created_at": 1}).sort("created_at", -1)
+    messages = await cursor.to_list(length=1000)
+    
+    # Group by conversation and get latest message
+    conversations = {}
+    for msg in messages:
+        conv_id = msg["conversation_id"]
+        if conv_id not in conversations:
+            conversations[conv_id] = {
+                "conversation_id": conv_id,
+                "last_message_at": msg["created_at"]
+            }
+    
+    return {"conversations": list(conversations.values())}
+
+
+@api_router.get("/messages/conversation/{conversation_id}")
+async def get_conversation_messages(
+    conversation_id: str,
+    current_user: dict = Depends(get_current_user)
+):
+    """Get messages in a conversation"""
+    # Verify user is part of this conversation
+    if current_user["id"] not in conversation_id:
+        raise HTTPException(status_code=403, detail="Not authorized")
+    
+    cursor = db.messages.find(
+        {"conversation_id": conversation_id},
+        {"_id": 0}
+    ).sort("created_at", 1)
+    
+    messages = await cursor.to_list(length=1000)
+    
+    # Mark messages as read
+    await db.messages.update_many(
+        {
+            "conversation_id": conversation_id,
+            "recipient_id": current_user["id"],
+            "read": False
+        },
+        {"$set": {"read": True}}
+    )
+    
+    return {"messages": messages}
+
+
+# ============================================================================
+# MODERATION ENDPOINTS  
+# ============================================================================
+
+@api_router.get("/moderation/queue")
+async def get_moderation_queue(current_user: dict = Depends(get_current_user)):
+    """Get pending items for moderation (moderators only)"""
+    # TODO: Add moderator role check
+    if not current_user.get("is_moderator"):
+        raise HTTPException(status_code=403, detail="Moderator access required")
+    
+    # Get pending verifications
+    pending_verifications = await db.verification_documents.find(
+        {"status": "pending"},
+        {"_id": 0}
+    ).limit(50).to_list(length=50)
+    
+    # Get flagged messages
+    flagged_messages = await db.messages.find(
+        {"moderation_status": "pending"},
+        {"_id": 0}
+    ).limit(50).to_list(length=50)
+    
+    # Get reported listings
+    reported_listings = await db.listings.find(
+        {"report_count": {"$gt": 0}},
+        {"_id": 0}
+    ).sort("report_count", -1).limit(50).to_list(length=50)
+    
+    return {
+        "pending_verifications": pending_verifications,
+        "flagged_messages": flagged_messages,
+        "reported_listings": reported_listings
+    }
+
+
+@api_router.post("/listings/{listing_id}/report")
+async def report_listing(
+    listing_id: str,
+    reason: str,
+    current_user: dict = Depends(get_current_user)
+):
+    """Report a listing"""
+    listing = await db.listings.find_one({"id": listing_id}, {"_id": 0})
+    if not listing:
+        raise HTTPException(status_code=404, detail="Listing not found")
+    
+    # Increment report count
+    await db.listings.update_one(
+        {"id": listing_id},
+        {"$inc": {"report_count": 1}}
+    )
+    
+    # Log the report
+    report = {
+        "id": str(uuid.uuid4()),
+        "listing_id": listing_id,
+        "reporter_id": current_user["id"],
+        "reason": reason,
+        "created_at": datetime.now(timezone.utc).isoformat()
+    }
+    
+    await db.reports.insert_one(report)
+    
+    return SuccessResponse(message="Listing reported successfully")
+
+
+# ============================================================================
 # HEALTH CHECK
 # ============================================================================
 
