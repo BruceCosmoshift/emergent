@@ -88,6 +88,7 @@ function App() {
             <Route path="/register" element={<RegisterPage />} />
             <Route path="/browse" element={<BrowseListings />} />
             <Route path="/listing/:id" element={<ListingDetail />} />
+            <Route path="/safety-alerts" element={<SafetyAlertsPage />} />
             <Route 
               path="/create-listing" 
               element={user ? <CreateListing /> : <Navigate to="/login" />} 
@@ -99,6 +100,10 @@ function App() {
             <Route 
               path="/profile" 
               element={user ? <ProfilePage /> : <Navigate to="/login" />} 
+            />
+            <Route 
+              path="/verification" 
+              element={user ? <VerificationPage /> : <Navigate to="/login" />} 
             />
           </Routes>
         </div>
