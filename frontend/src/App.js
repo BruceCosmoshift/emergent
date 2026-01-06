@@ -11,6 +11,8 @@ import ListingDetail from './pages/ListingDetail';
 import CreateListing from './pages/CreateListing';
 import Dashboard from './pages/Dashboard';
 import ProfilePage from './pages/ProfilePage';
+import VerificationPage from './pages/VerificationPage';
+import SafetyAlertsPage from './pages/SafetyAlertsPage';
 
 // API configuration
 const API_URL = process.env.REACT_APP_BACKEND_URL || 'http://localhost:8001';
