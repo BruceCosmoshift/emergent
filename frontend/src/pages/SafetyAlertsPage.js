@@ -270,7 +270,7 @@ function CreateAlertModal({ onClose }) {
           </div>
 
           <button type="submit" className="btn-primary w-full" disabled={loading}>
-            {loading ? 'Posting...' : 'Post Alert'}
+            {loading ? 'Posting Alert...' : 'Post Alert'}
           </button>
         </form>
       </div>
