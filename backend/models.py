@@ -38,10 +38,12 @@ class SubscriptionStatus(str, Enum):
 class ListingStatus(str, Enum):
     DRAFT = "draft"
     ACTIVE = "active"
+    PENDING_REVIEW = "pending_review"
     PAUSED = "paused"
     SOLD = "sold"
     EXPIRED = "expired"
     REMOVED = "removed"
+    REJECTED = "rejected"
 
 
 class ListingType(str, Enum):
