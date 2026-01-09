@@ -1073,6 +1073,62 @@ async def report_listing(
     return SuccessResponse(message="Listing reported successfully")
 
 
+@api_router.post("/moderation/approve-listing/{listing_id}")
+async def approve_listing(
+    listing_id: str,
+    current_user: dict = Depends(get_current_user)
+):
+    """Approve a listing (moderators only)"""
+    if not current_user.get("is_moderator") and not current_user.get("is_admin"):
+        raise HTTPException(status_code=403, detail="Moderator access required")
+    
+    listing = await db.listings.find_one({"id": listing_id}, {"_id": 0})
+    if not listing:
+        raise HTTPException(status_code=404, detail="Listing not found")
+    
+    # Update listing to active
+    await db.listings.update_one(
+        {"id": listing_id},
+        {"$set": {
+            "status": "active",
+            "moderated_by": current_user["id"],
+            "moderated_at": datetime.now(timezone.utc).isoformat(),
+            "updated_at": datetime.now(timezone.utc).isoformat()
+        }}
+    )
+    
+    return SuccessResponse(message="Listing approved and is now public")
+
+
+@api_router.post("/moderation/reject-listing/{listing_id}")
+async def reject_listing(
+    listing_id: str,
+    reason: str,
+    current_user: dict = Depends(get_current_user)
+):
+    """Reject a listing (moderators only)"""
+    if not current_user.get("is_moderator") and not current_user.get("is_admin"):
+        raise HTTPException(status_code=403, detail="Moderator access required")
+    
+    listing = await db.listings.find_one({"id": listing_id}, {"_id": 0})
+    if not listing:
+        raise HTTPException(status_code=404, detail="Listing not found")
+    
+    # Update listing to rejected
+    await db.listings.update_one(
+        {"id": listing_id},
+        {"$set": {
+            "status": "rejected",
+            "rejection_reason": reason,
+            "moderated_by": current_user["id"],
+            "moderated_at": datetime.now(timezone.utc).isoformat(),
+            "updated_at": datetime.now(timezone.utc).isoformat()
+        }}
+    )
+    
+    return SuccessResponse(message="Listing rejected")
+
+
 @api_router.post("/admin/make-moderator/{user_email}")
 async def make_user_moderator(
     user_email: str,
