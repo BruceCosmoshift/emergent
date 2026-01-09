@@ -8,10 +8,11 @@ function SafetyAlertsPage() {
   const [loading, setLoading] = useState(true);
   const [showCreateForm, setShowCreateForm] = useState(false);
   const [filterType, setFilterType] = useState('');
+  const [distanceFilter, setDistanceFilter] = useState('all');
 
   useEffect(() => {
     fetchAlerts();
-  }, [filterType]);
+  }, [filterType, distanceFilter]);
 
   const fetchAlerts = async () => {
     setLoading(true);
