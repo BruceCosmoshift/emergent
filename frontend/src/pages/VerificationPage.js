@@ -58,6 +58,7 @@ function VerificationPage() {
 
       if (response.ok) {
         setSuccess(true);
+        setIsVerified(data.verified && data.age_verified);
         setVerificationStatus({
           verified: data.verified,
           age_verified: data.age_verified,
@@ -66,10 +67,7 @@ function VerificationPage() {
             : '⏳ Verification submitted. Pending manual review.'
         });
         
-        // Don't reload immediately - show success message
-        setTimeout(() => {
-          window.location.reload();
-        }, 2000);
+        // Don't auto-reload - keep status visible
       } else {
         setError(data.detail || 'Verification failed');
       }
