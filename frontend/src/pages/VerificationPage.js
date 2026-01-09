@@ -44,13 +44,18 @@ function VerificationPage() {
 
       if (response.ok) {
         setSuccess(true);
-        if (data.verified && data.age_verified) {
-          alert('✅ Verification successful! You are now age-verified.');
-          // Reload to update user state
+        setVerificationStatus({
+          verified: data.verified,
+          age_verified: data.age_verified,
+          message: data.verified && data.age_verified 
+            ? '✅ Verification successful! You are now age-verified.' 
+            : '⏳ Verification submitted. Pending manual review.'
+        });
+        
+        // Don't reload immediately - show success message
+        setTimeout(() => {
           window.location.reload();
-        } else {
-          alert('⏳ Verification submitted. Please wait for manual review.');
-        }
+        }, 2000);
       } else {
         setError(data.detail || 'Verification failed');
       }
