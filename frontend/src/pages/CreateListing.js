@@ -18,6 +18,8 @@ function CreateListing() {
       province: 'Gauteng'
     }
   });
+  const [images, setImages] = useState([]);
+  const [imagePreview, setImagePreview] = useState([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
 
@@ -33,6 +35,29 @@ function CreateListing() {
     } catch (error) {
       console.error('Error fetching categories:', error);
     }
+  };
+
+  const handleImageChange = (e) => {
+    const files = Array.from(e.target.files);
+    const maxImages = 5; // Max for paid tiers, check user tier in production
+    
+    if (files.length + images.length > maxImages) {
+      setError(`Maximum ${maxImages} images allowed`);
+      return;
+    }
+
+    setImages([...images, ...files]);
+    
+    // Create preview URLs
+    const previews = files.map(file => URL.createObjectURL(file));
+    setImagePreview([...imagePreview, ...previews]);
+  };
+
+  const removeImage = (index) => {
+    const newImages = images.filter((_, i) => i !== index);
+    const newPreviews = imagePreview.filter((_, i) => i !== index);
+    setImages(newImages);
+    setImagePreview(newPreviews);
   };
 
   const handleChange = (e) => {
