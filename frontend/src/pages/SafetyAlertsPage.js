@@ -176,10 +176,10 @@ function CreateAlertModal({ onClose }) {
       <div className="card max-w-2xl w-full p-8 max-h-[90vh] overflow-y-auto">
         <div className="flex items-center justify-between mb-6">
           <h2 className="text-2xl font-bold">Post Safety Alert</h2>
-          <button onClick={onClose} className="text-2xl">×</button>
+          <button onClick={onClose} className="text-2xl hover:text-gray-600">×</button>
         </div>
 
-        <form onSubmit={handleSubmit} className="space-y-4">
+        <form onSubmit={handleSubmit} className="space-y-4 pb-4">{/* Added pb-4 for bottom padding */}
           <div>
             <label className="block font-medium mb-2">Alert Type</label>
             <select
