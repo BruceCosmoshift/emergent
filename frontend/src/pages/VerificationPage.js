@@ -166,6 +166,7 @@ function VerificationPage() {
                   placeholder="0000000000000"
                   maxLength="13"
                   required
+                  disabled={success}
                 />
                 <p className="text-sm text-gray-500 mt-1">Your 13-digit South African ID number</p>
               </div>
