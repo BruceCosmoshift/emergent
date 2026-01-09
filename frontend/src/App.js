@@ -95,6 +95,12 @@ function App() {
             <Route path="/browse" element={<BrowseListings />} />
             <Route path="/listing/:id" element={<ListingDetail />} />
             <Route path="/safety-alerts" element={<SafetyAlertsPage />} />
+            <Route path="/refunds" element={<RefundsPage />} />
+            <Route path="/cancellations" element={<CancellationsPage />} />
+            <Route path="/terms" element={<TermsPage />} />
+            <Route path="/privacy" element={<PrivacyPage />} />
+            <Route path="/no-affiliates" element={<NoAffiliatesPage />} />
+            <Route path="/contact" element={<ContactPage />} />
             <Route 
               path="/create-listing" 
               element={user ? <CreateListing /> : <Navigate to="/login" />} 
