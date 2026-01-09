@@ -9,6 +9,7 @@ function VerificationPage() {
   const [success, setSuccess] = useState(false);
   const [verificationStatus, setVerificationStatus] = useState(null);
   const [error, setError] = useState('');
+  const [isVerified, setIsVerified] = useState(false);
   
   // Individual verification
   const [idNumber, setIdNumber] = useState('');
@@ -18,6 +19,19 @@ function VerificationPage() {
   const [cipcNumber, setCipcNumber] = useState('');
   const [companyName, setCompanyName] = useState('');
   const [businessDocText, setBusinessDocText] = useState('');
+
+  // Check if already verified on load
+  useEffect(() => {
+    if (user?.age_verified) {
+      setIsVerified(true);
+      setSuccess(true);
+      setVerificationStatus({
+        verified: true,
+        age_verified: true,
+        message: '✅ You are verified!'
+      });
+    }
+  }, [user]);
 
   const handleIndividualVerification = async (e) => {
     e.preventDefault();
