@@ -278,7 +278,8 @@ async def create_listing(
     # Create listing
     listing = Listing(
         owner_id=current_user["id"],
-        **listing_data.model_dump()
+        **listing_data.model_dump(),
+        status=ListingStatus.ACTIVE  # Set to active immediately
     )
     
     # Set expiry (90 days from creation)
