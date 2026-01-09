@@ -1,10 +1,10 @@
-import React, { useContext, useEffect, useState } from 'react';
+import React, { useContext, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { AuthContext } from '../App';
 import Header from '../components/Header';
 
 function LandingPage() {
-  const { user, API_URL } = useContext(AuthContext);
+  const { user } = useContext(AuthContext);
   const navigate = useNavigate();
   const [searchQuery, setSearchQuery] = useState('');
 
@@ -14,6 +14,8 @@ function LandingPage() {
       navigate(`/browse?search=${encodeURIComponent(searchQuery)}`);
     }
   };
+
+  const currentTier = user?.subscription?.tier || 'free';
 
   return (
     <div className="landing-page">
@@ -37,17 +39,30 @@ function LandingPage() {
                 className="flex-1 px-6 py-3 rounded-full focus:outline-none text-gray-800"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
+                data-testid="search-input"
               />
-              <button type="submit" className="btn-primary rounded-full">
+              <button type="submit" className="btn-primary rounded-full" data-testid="search-btn">
                 Search
               </button>
             </div>
           </form>
 
+          {/* Quick Actions for logged-in users */}
+          {user && (
+            <div className="flex justify-center space-x-4 mb-6">
+              <Link to="/create-listing" className="bg-white/20 backdrop-blur px-6 py-3 rounded-lg hover:bg-white/30 transition" data-testid="quick-create-listing">
+                + Post a Listing
+              </Link>
+              <Link to="/dashboard" className="bg-white/20 backdrop-blur px-6 py-3 rounded-lg hover:bg-white/30 transition" data-testid="quick-dashboard">
+                My Dashboard
+              </Link>
+            </div>
+          )}
+
           <div className="flex justify-center space-x-4 text-sm">
-            <Link to="#about" className="hover:underline">About</Link>
-            <Link to="#pricing" className="hover:underline">Pricing</Link>
-            <Link to="#roadmap" className="hover:underline">Future Growth</Link>
+            <a href="#about" className="hover:underline">About</a>
+            <a href="#pricing" className="hover:underline">Pricing</a>
+            <a href="#roadmap" className="hover:underline">Future Growth</a>
             <a href="https://cosmoshift.app" className="hover:underline">Cosmoshift</a>
           </div>
         </div>
@@ -62,37 +77,25 @@ function LandingPage() {
 
         <div className="max-w-4xl mx-auto mb-12">
           <p className="text-lg text-gray-700 leading-relaxed mb-6">
-            TradePost is a South African marketplace for advertising listings — built for the general public and growing businesses. 
-            We don't process payments between users; we provide the platform and visibility. Platform-related fees (tiers, boosts) 
-            are handled securely via PayFast. PayPal will be added for international subscriptions when we expand abroad.
+            TradePost is a South African marketplace for advertising what you want to sell, the services you offer, 
+            or job opportunities. We're not an online shop — we're a classifieds platform where buyers and sellers 
+            connect and handle transactions privately. Think of us as a more trusted, modern Gumtree with verified 
+            users and AI-powered moderation.
           </p>
-          <div className="text-center">
-            <Link to="#pricing" className="btn-primary">See pricing</Link>
-          </div>
-        </div>
-
-        <div className="grid md:grid-cols-3 gap-8 mb-12">
-          <div className="text-center">
-            <div className="text-5xl mb-4">📋</div>
-            <h5 className="font-bold text-lg mb-2">Listing & advertising platform</h5>
-          </div>
-          <div className="text-center">
-            <div className="text-5xl mb-4">💳</div>
-            <h5 className="font-bold text-lg mb-2">No buyer–seller payments processed</h5>
-          </div>
-          <div className="text-center">
-            <div className="text-5xl mb-4">📈</div>
-            <h5 className="font-bold text-lg mb-2">Grows from solo to enterprise</h5>
-          </div>
+          <p className="text-lg text-gray-700 leading-relaxed">
+            Whether you're an individual selling a car or a business looking for exposure, TradePost gives you the 
+            tools to reach the right people. Payments for platform features (like boosts and subscriptions) are 
+            handled securely via PayFast and PayStack. Buyer–seller transactions happen privately, outside the platform.
+          </p>
         </div>
 
         <div className="grid md:grid-cols-4 gap-6">
           <div className="card p-6">
-            <h5 className="font-bold mb-3">Listings first</h5>
-            <p className="text-gray-600 text-sm">Create clear adverts with images and contact options.</p>
+            <h5 className="font-bold mb-3">Verified users</h5>
+            <p className="text-gray-600 text-sm">ID and business document verification powered by AI.</p>
           </div>
           <div className="card p-6">
-            <h5 className="font-bold mb-3">No escrow</h5>
+            <h5 className="font-bold mb-3">Private transactions</h5>
             <p className="text-gray-600 text-sm">We don't process buyer–seller payments — those remain private.</p>
           </div>
           <div className="card p-6">
@@ -110,11 +113,16 @@ function LandingPage() {
       <section id="pricing" className="bg-gray-100 py-16 px-4">
         <div className="max-w-7xl mx-auto">
           <h3 className="text-3xl font-bold text-center mb-4 aurora-text">Pricing</h3>
-          <p className="text-center text-gray-600 mb-12">Start free. Scale when you're ready.</p>
+          <p className="text-center text-gray-600 mb-12">
+            {user ? `You're on the ${currentTier.charAt(0).toUpperCase() + currentTier.slice(1)} plan` : 'Start free. Scale when you\'re ready.'}
+          </p>
           
           <div className="grid md:grid-cols-4 gap-6">
-            <div className="card p-8">
-              <h4 className="text-2xl font-bold mb-2">Free</h4>
+            <div className={`card p-8 ${user && currentTier === 'free' ? 'ring-2 ring-green-500' : ''}`}>
+              <div className="flex items-center justify-between mb-2">
+                <h4 className="text-2xl font-bold">Free</h4>
+                {user && currentTier === 'free' && <span className="badge bg-green-100 text-green-800">Current</span>}
+              </div>
               <p className="text-4xl font-bold text-purple-600 mb-4">R0</p>
               <p className="text-gray-600 mb-6">Basic listings for everyone</p>
               <ul className="space-y-2 mb-6 text-sm">
@@ -122,11 +130,22 @@ function LandingPage() {
                 <li>✓ Local discovery</li>
                 <li>✓ Profile verification</li>
               </ul>
-              <Link to="/register" className="btn-primary w-full block text-center">Get started</Link>
+              {user ? (
+                currentTier === 'free' ? (
+                  <span className="btn-secondary w-full block text-center cursor-default">Your Plan</span>
+                ) : (
+                  <span className="btn-secondary w-full block text-center cursor-default opacity-50">-</span>
+                )
+              ) : (
+                <Link to="/register" className="btn-primary w-full block text-center" data-testid="free-plan-btn">Get started</Link>
+              )}
             </div>
 
-            <div className="card p-8">
-              <h4 className="text-2xl font-bold mb-2">Premium</h4>
+            <div className={`card p-8 ${user && currentTier === 'starter' ? 'ring-2 ring-green-500' : ''}`}>
+              <div className="flex items-center justify-between mb-2">
+                <h4 className="text-2xl font-bold">Premium</h4>
+                {user && currentTier === 'starter' && <span className="badge bg-green-100 text-green-800">Current</span>}
+              </div>
               <p className="text-4xl font-bold text-purple-600 mb-4">R49–R99/mo</p>
               <p className="text-gray-600 mb-6">More reach and tools</p>
               <ul className="space-y-2 mb-6 text-sm">
@@ -134,11 +153,28 @@ function LandingPage() {
                 <li>✓ Priority exposure</li>
                 <li>✓ Multiple active ads</li>
               </ul>
-              <Link to="/register" className="btn-primary w-full block text-center">Upgrade</Link>
+              {user ? (
+                currentTier === 'starter' ? (
+                  <span className="btn-secondary w-full block text-center cursor-default">Your Plan</span>
+                ) : currentTier === 'free' ? (
+                  <button className="btn-primary w-full" data-testid="upgrade-starter-btn">Upgrade</button>
+                ) : (
+                  <span className="btn-secondary w-full block text-center cursor-default opacity-50">-</span>
+                )
+              ) : (
+                <Link to="/register" className="btn-primary w-full block text-center">Upgrade</Link>
+              )}
             </div>
 
-            <div className="card p-8 ring-2 ring-purple-600">
-              <h4 className="text-2xl font-bold mb-2">Business</h4>
+            <div className={`card p-8 ${user && currentTier === 'standard' ? 'ring-2 ring-green-500' : 'ring-2 ring-purple-600'}`}>
+              <div className="flex items-center justify-between mb-2">
+                <h4 className="text-2xl font-bold">Business</h4>
+                {user && currentTier === 'standard' ? (
+                  <span className="badge bg-green-100 text-green-800">Current</span>
+                ) : (
+                  <span className="badge bg-purple-100 text-purple-800">Popular</span>
+                )}
+              </div>
               <p className="text-4xl font-bold text-purple-600 mb-4">R199–R299/mo</p>
               <p className="text-gray-600 mb-6">For SMEs</p>
               <ul className="space-y-2 mb-6 text-sm">
@@ -146,11 +182,24 @@ function LandingPage() {
                 <li>✓ Bulk listings</li>
                 <li>✓ Team access (soon)</li>
               </ul>
-              <Link to="/register" className="btn-primary w-full block text-center">Choose plan</Link>
+              {user ? (
+                currentTier === 'standard' ? (
+                  <span className="btn-secondary w-full block text-center cursor-default">Your Plan</span>
+                ) : ['free', 'starter'].includes(currentTier) ? (
+                  <button className="btn-primary w-full" data-testid="upgrade-standard-btn">Upgrade</button>
+                ) : (
+                  <span className="btn-secondary w-full block text-center cursor-default opacity-50">-</span>
+                )
+              ) : (
+                <Link to="/register" className="btn-primary w-full block text-center">Choose plan</Link>
+              )}
             </div>
 
-            <div className="card p-8">
-              <h4 className="text-2xl font-bold mb-2">Enterprise</h4>
+            <div className={`card p-8 ${user && currentTier === 'enterprise' ? 'ring-2 ring-green-500' : ''}`}>
+              <div className="flex items-center justify-between mb-2">
+                <h4 className="text-2xl font-bold">Enterprise</h4>
+                {user && currentTier === 'enterprise' && <span className="badge bg-green-100 text-green-800">Current</span>}
+              </div>
               <p className="text-4xl font-bold text-purple-600 mb-4">Custom</p>
               <p className="text-gray-600 mb-6">For agencies & large orgs</p>
               <ul className="space-y-2 mb-6 text-sm">
@@ -158,7 +207,15 @@ function LandingPage() {
                 <li>✓ API & bulk tools</li>
                 <li>✓ Custom placements</li>
               </ul>
-              <Link to="/contact" className="btn-outline w-full block text-center">Contact us</Link>
+              {user ? (
+                currentTier === 'enterprise' ? (
+                  <span className="btn-secondary w-full block text-center cursor-default">Your Plan</span>
+                ) : (
+                  <Link to="/contact" className="btn-outline w-full block text-center" data-testid="contact-enterprise-btn">Contact us</Link>
+                )
+              ) : (
+                <Link to="/contact" className="btn-outline w-full block text-center">Contact us</Link>
+              )}
             </div>
           </div>
 
