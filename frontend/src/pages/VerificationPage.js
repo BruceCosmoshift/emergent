@@ -7,6 +7,7 @@ function VerificationPage() {
   const [verificationType, setVerificationType] = useState('individual');
   const [loading, setLoading] = useState(false);
   const [success, setSuccess] = useState(false);
+  const [verificationStatus, setVerificationStatus] = useState(null);
   const [error, setError] = useState('');
   
   // Individual verification
