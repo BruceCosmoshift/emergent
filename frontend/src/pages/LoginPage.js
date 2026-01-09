@@ -88,6 +88,12 @@ function LoginPage() {
           </button>
         </form>
 
+        <div className="mt-4 text-center">
+          <a href="#" className="text-purple-600 text-sm hover:underline">
+            Forgot password?
+          </a>
+        </div>
+
         <div className="mt-6 text-center">
           <p className="text-gray-600">
             Don't have an account?{' '}
