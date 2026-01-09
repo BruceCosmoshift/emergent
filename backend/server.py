@@ -169,6 +169,47 @@ async def get_listings(category: Optional[str] = None, listing_type: Optional[Li
     listings = await cursor.to_list(length=limit)
     return {"total": total, "page": page, "limit": limit, "listings": listings}
 
+@api_router.get("/listings/{listing_id}")
+async def get_listing_by_id(listing_id: str):
+    """Get a single listing by ID"""
+    listing = await db.listings.find_one({"id": listing_id}, {"_id": 0})
+    if not listing:
+        raise HTTPException(status_code=404, detail="Listing not found")
+    # Increment view count
+    await db.listings.update_one({"id": listing_id}, {"$inc": {"view_count": 1}})
+    return listing
+
+@api_router.put("/listings/{listing_id}")
+async def update_listing(listing_id: str, listing_data: ListingUpdate, current_user: dict = Depends(get_current_user)):
+    """Update a listing (owner only)"""
+    listing = await db.listings.find_one({"id": listing_id}, {"_id": 0})
+    if not listing:
+        raise HTTPException(status_code=404, detail="Listing not found")
+    if listing["owner_id"] != current_user["id"]:
+        raise HTTPException(status_code=403, detail="Not authorized to edit this listing")
+    
+    update_dict = listing_data.model_dump(exclude_unset=True)
+    if update_dict:
+        update_dict["updated_at"] = datetime.now(timezone.utc).isoformat()
+        # If listing was active and content changed, set back to pending review
+        if listing["status"] == "active" and ("title" in update_dict or "description" in update_dict):
+            update_dict["status"] = "pending_review"
+        await db.listings.update_one({"id": listing_id}, {"$set": update_dict})
+    
+    return SuccessResponse(message="Listing updated successfully")
+
+@api_router.delete("/listings/{listing_id}")
+async def delete_listing(listing_id: str, current_user: dict = Depends(get_current_user)):
+    """Delete a listing (owner only)"""
+    listing = await db.listings.find_one({"id": listing_id}, {"_id": 0})
+    if not listing:
+        raise HTTPException(status_code=404, detail="Listing not found")
+    if listing["owner_id"] != current_user["id"] and not current_user.get("is_moderator"):
+        raise HTTPException(status_code=403, detail="Not authorized to delete this listing")
+    
+    await db.listings.delete_one({"id": listing_id})
+    return SuccessResponse(message="Listing deleted successfully")
+
 @api_router.get("/listings/my/all")
 async def get_my_listings(status_filter: Optional[ListingStatus] = None, current_user: dict = Depends(get_current_user)):
     query = {"owner_id": current_user["id"]}
@@ -186,6 +227,57 @@ async def approve_listing(listing_id: str, current_user: dict = Depends(get_curr
         raise HTTPException(status_code=404, detail="Listing not found")
     await db.listings.update_one({"id": listing_id}, {"$set": {"status": "active", "moderated_by": current_user["id"], "moderated_at": datetime.now(timezone.utc).isoformat(), "updated_at": datetime.now(timezone.utc).isoformat()}})
     return SuccessResponse(message="Listing approved and is now public")
+
+@api_router.post("/moderation/reject-listing/{listing_id}")
+async def reject_listing(listing_id: str, reason: str = Query(..., min_length=3), current_user: dict = Depends(get_current_user)):
+    if not current_user.get("is_moderator") and not current_user.get("is_admin"):
+        raise HTTPException(status_code=403, detail="Moderator access required")
+    listing = await db.listings.find_one({"id": listing_id}, {"_id": 0})
+    if not listing:
+        raise HTTPException(status_code=404, detail="Listing not found")
+    await db.listings.update_one({"id": listing_id}, {"$set": {"status": "rejected", "rejection_reason": reason, "moderated_by": current_user["id"], "moderated_at": datetime.now(timezone.utc).isoformat(), "updated_at": datetime.now(timezone.utc).isoformat()}})
+    return SuccessResponse(message="Listing rejected")
+
+@api_router.post("/verification/business-document")
+async def submit_business_verification(cipc_number: str, company_name: str, document_text: str, current_user: dict = Depends(get_current_user)):
+    """Submit business document for verification"""
+    verification_result = await verify_business_document_ai(cipc_number, company_name, document_text)
+    
+    await db.users.update_one({"id": current_user["id"]}, {"$set": {
+        "business_info": {
+            "company_name": company_name,
+            "cipc_number": cipc_number,
+            "registration_docs": [],
+            "verification_status": "verified" if verification_result["verified"] else "pending"
+        },
+        "updated_at": datetime.now(timezone.utc).isoformat()
+    }})
+    
+    doc = {
+        "id": str(uuid.uuid4()),
+        "user_id": current_user["id"],
+        "verification_type": "business_cipc",
+        "ai_confidence": verification_result["confidence"],
+        "ai_flags": verification_result["flags"],
+        "extracted_data": verification_result["extracted_data"],
+        "status": "verified" if verification_result["verified"] else "pending",
+        "submitted_at": datetime.now(timezone.utc).isoformat()
+    }
+    await db.verification_documents.insert_one(doc)
+    
+    return {
+        "success": True,
+        "verified": verification_result["verified"],
+        "confidence": verification_result["confidence"],
+        "message": "Business verification successful" if verification_result["verified"] else "Verification pending manual review",
+        "flags": verification_result["flags"]
+    }
+
+@api_router.put("/auth/profile/avatar")
+async def update_profile_avatar(avatar_url: str, current_user: dict = Depends(get_current_user)):
+    """Update user's avatar URL"""
+    await db.users.update_one({"id": current_user["id"]}, {"$set": {"avatar_url": avatar_url, "updated_at": datetime.now(timezone.utc).isoformat()}})
+    return SuccessResponse(message="Avatar updated successfully")
 
 @api_router.get("/moderation/queue")
 async def get_moderation_queue(current_user: dict = Depends(get_current_user)):
