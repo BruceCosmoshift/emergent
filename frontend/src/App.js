@@ -2,7 +2,6 @@ import React, { useState, useEffect } from 'react';
 import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
 import './App.css';
 
-// Import pages (we'll create these)
 import LandingPage from './pages/LandingPage';
 import LoginPage from './pages/LoginPage';
 import RegisterPage from './pages/RegisterPage';
@@ -19,11 +18,10 @@ import TermsPage from './pages/TermsPage';
 import PrivacyPage from './pages/PrivacyPage';
 import NoAffiliatesPage from './pages/NoAffiliatesPage';
 import ContactPage from './pages/ContactPage';
+import ModerationPage from './pages/ModerationPage';
 
-// API configuration
 const API_URL = process.env.REACT_APP_BACKEND_URL || 'http://localhost:8001';
 
-// Auth context
 export const AuthContext = React.createContext();
 
 function App() {
@@ -31,10 +29,8 @@ function App() {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    // Check if user is logged in (check localStorage for token)
     const token = localStorage.getItem('access_token');
     if (token) {
-      // Fetch user profile
       fetchUserProfile(token);
     } else {
       setLoading(false);
@@ -44,16 +40,12 @@ function App() {
   const fetchUserProfile = async (token) => {
     try {
       const response = await fetch(`${API_URL}/api/auth/me`, {
-        headers: {
-          'Authorization': `Bearer ${token}`
-        }
+        headers: { 'Authorization': `Bearer ${token}` }
       });
-
       if (response.ok) {
         const userData = await response.json();
         setUser(userData);
       } else {
-        // Invalid token, clear it
         localStorage.removeItem('access_token');
         localStorage.removeItem('refresh_token');
       }
@@ -101,22 +93,11 @@ function App() {
             <Route path="/privacy" element={<PrivacyPage />} />
             <Route path="/no-affiliates" element={<NoAffiliatesPage />} />
             <Route path="/contact" element={<ContactPage />} />
-            <Route 
-              path="/create-listing" 
-              element={user ? <CreateListing /> : <Navigate to="/login" />} 
-            />
-            <Route 
-              path="/dashboard" 
-              element={user ? <Dashboard /> : <Navigate to="/login" />} 
-            />
-            <Route 
-              path="/profile" 
-              element={user ? <ProfilePage /> : <Navigate to="/login" />} 
-            />
-            <Route 
-              path="/verification" 
-              element={user ? <VerificationPage /> : <Navigate to="/login" />} 
-            />
+            <Route path="/create-listing" element={user ? <CreateListing /> : <Navigate to="/login" />} />
+            <Route path="/dashboard" element={user ? <Dashboard /> : <Navigate to="/login" />} />
+            <Route path="/profile" element={user ? <ProfilePage /> : <Navigate to="/login" />} />
+            <Route path="/verification" element={user ? <VerificationPage /> : <Navigate to="/login" />} />
+            <Route path="/moderation" element={user?.is_moderator ? <ModerationPage /> : <Navigate to="/dashboard" />} />
           </Routes>
         </div>
       </Router>
