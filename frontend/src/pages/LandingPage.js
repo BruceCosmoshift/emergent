@@ -1,20 +1,12 @@
 import React, { useContext, useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { AuthContext } from '../App';
+import Header from '../components/Header';
 
 function LandingPage() {
   const { user, API_URL } = useContext(AuthContext);
   const navigate = useNavigate();
-  const [categories, setCategories] = useState([]);
   const [searchQuery, setSearchQuery] = useState('');
-
-  useEffect(() => {
-    // Fetch categories
-    fetch(`${API_URL}/api/categories`)
-      .then(res => res.json())
-      .then(data => setCategories(data.categories.slice(0, 8))) // First 8 categories
-      .catch(err => console.error('Error fetching categories:', err));
-  }, [API_URL]);
 
   const handleSearch = (e) => {
     e.preventDefault();
@@ -26,55 +18,18 @@ function LandingPage() {
   return (
     <div className="landing-page">
       {/* Header */}
-      <header className="header">
-        <div className="header-content">
-          <div className="flex items-center space-x-2">
-            <span className="text-3xl">🌌</span>
-            <h1 className="text-2xl font-bold aurora-text">Tradepost</h1>
-          </div>
-          
-          <nav className="hidden md:flex items-center space-x-6">
-            <Link to="/browse" className="text-gray-700 hover:text-purple-600 font-medium">
-              Browse
-            </Link>
-            {user ? (
-              <>
-                <Link to="/create-listing" className="text-gray-700 hover:text-purple-600 font-medium">
-                  Post Listing
-                </Link>
-                <Link to="/dashboard" className="text-gray-700 hover:text-purple-600 font-medium">
-                  Dashboard
-                </Link>
-                <Link to="/profile" className="btn-primary">
-                  My Account
-                </Link>
-              </>
-            ) : (
-              <>
-                <Link to="/login" className="text-gray-700 hover:text-purple-600 font-medium">
-                  Login
-                </Link>
-                <Link to="/register" className="btn-primary">
-                  Sign Up
-                </Link>
-              </>
-            )}
-          </nav>
-        </div>
-      </header>
+      <Header />
 
-      {/* Hero Section with Aurora Background */}
-      <section className="aurora-bg py-20 px-4">
-        <div className="max-w-4xl mx-auto text-center text-white fade-in">
-          <h2 className="text-5xl md:text-6xl font-bold mb-6">
-            Buy, Sell, Connect
-          </h2>
-          <p className="text-xl md:text-2xl mb-8 opacity-90">
-            South Africa's marketplace for everything
-          </p>
+      {/* Hero Section */}
+      <section className="aurora-bg py-16 px-4">
+        <div className="max-w-4xl mx-auto text-center text-white">
+          <p className="text-sm opacity-90 mb-2">Powered by Cosmoshift</p>
+          <h2 className="text-5xl md:text-6xl font-bold mb-4">TradePost</h2>
+          <p className="text-2xl mb-8">A trusted place to list, discover, and connect.</p>
+          <p className="text-xl mb-8 opacity-90">Advertise smarter. Discover faster.</p>
           
           {/* Search Bar */}
-          <form onSubmit={handleSearch} className="max-w-2xl mx-auto">
+          <form onSubmit={handleSearch} className="max-w-2xl mx-auto mb-6">
             <div className="bg-white rounded-full shadow-2xl p-2 flex items-center">
               <input
                 type="text"
@@ -89,146 +44,182 @@ function LandingPage() {
             </div>
           </form>
 
-          {/* Quick Links */}
-          <div className="mt-8 flex justify-center space-x-4">
-            <Link to="/browse?type=buy_sell" className="bg-white/20 backdrop-blur-sm px-6 py-2 rounded-full hover:bg-white/30 transition">
-              Buy & Sell
-            </Link>
-            <Link to="/browse?type=job" className="bg-white/20 backdrop-blur-sm px-6 py-2 rounded-full hover:bg-white/30 transition">
-              Jobs
-            </Link>
-            <Link to="/browse?type=service" className="bg-white/20 backdrop-blur-sm px-6 py-2 rounded-full hover:bg-white/30 transition">
-              Services
-            </Link>
+          <div className="flex justify-center space-x-4 text-sm">
+            <Link to="#about" className="hover:underline">About</Link>
+            <Link to="#pricing" className="hover:underline">Pricing</Link>
+            <Link to="#roadmap" className="hover:underline">Future Growth</Link>
+            <a href="https://cosmoshift.app" className="hover:underline">Cosmoshift</a>
           </div>
         </div>
       </section>
 
-      {/* Categories Section */}
-      <section className="max-w-7xl mx-auto px-4 py-16">
-        <h3 className="text-3xl font-bold text-center mb-12 aurora-text">
-          Browse by Category
-        </h3>
-        
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
-          {categories.map(category => (
-            <Link
-              key={category.id}
-              to={`/browse?category=${category.id}`}
-              className="card text-center p-6 hover:shadow-2xl transition-all"
-            >
-              <div className="category-icon">{category.icon}</div>
-              <h4 className="font-semibold text-lg">{category.name}</h4>
-            </Link>
-          ))}
+      {/* About Section */}
+      <section id="about" className="max-w-7xl mx-auto px-4 py-16">
+        <div className="text-center mb-12">
+          <h3 className="text-3xl font-bold mb-4 aurora-text">About</h3>
+          <h4 className="text-2xl font-semibold mb-6">Built for people and businesses</h4>
         </div>
 
-        <div className="text-center mt-8">
-          <Link to="/browse" className="btn-outline">
-            View All Categories
-          </Link>
-        </div>
-      </section>
-
-      {/* Features Section */}
-      <section className="bg-gray-100 py-16 px-4">
-        <div className="max-w-7xl mx-auto">
-          <h3 className="text-3xl font-bold text-center mb-12 aurora-text">
-            Why Choose Tradepost?
-          </h3>
-          
-          <div className="grid md:grid-cols-3 gap-8">
-            <div className="card p-8 text-center">
-              <div className="text-5xl mb-4">🔒</div>
-              <h4 className="text-xl font-bold mb-3">Safe & Verified</h4>
-              <p className="text-gray-600">
-                AI-powered verification system ensures authentic users and safe transactions
-              </p>
-            </div>
-            
-            <div className="card p-8 text-center">
-              <div className="text-5xl mb-4">📍</div>
-              <h4 className="text-xl font-bold mb-3">Location-Based</h4>
-              <p className="text-gray-600">
-                Find what you need near you with smart radius search
-              </p>
-            </div>
-            
-            <div className="card p-8 text-center">
-              <div className="text-5xl mb-4">⚡</div>
-              <h4 className="text-xl font-bold mb-3">Fast & Easy</h4>
-              <p className="text-gray-600">
-                Post your listing in minutes and start connecting with buyers
-              </p>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* CTA Section */}
-      <section className="py-16 px-4 aurora-bg">
-        <div className="max-w-4xl mx-auto text-center text-white">
-          <h3 className="text-4xl font-bold mb-6">
-            Ready to Start Trading?
-          </h3>
-          <p className="text-xl mb-8 opacity-90">
-            Join thousands of South Africans buying and selling on Tradepost
+        <div className="max-w-4xl mx-auto mb-12">
+          <p className="text-lg text-gray-700 leading-relaxed mb-6">
+            TradePost is a South African marketplace for advertising listings — built for the general public and growing businesses. 
+            We don't process payments between users; we provide the platform and visibility. Platform-related fees (tiers, boosts) 
+            are handled securely via PayFast. PayPal will be added for international subscriptions when we expand abroad.
           </p>
-          <div className="flex justify-center space-x-4">
-            <Link to="/register" className="bg-white text-purple-600 px-8 py-4 rounded-lg font-bold text-lg hover:bg-gray-100 transition">
-              Create Free Account
-            </Link>
-            <Link to="/browse" className="border-2 border-white px-8 py-4 rounded-lg font-bold text-lg hover:bg-white/10 transition">
-              Browse Listings
-            </Link>
+          <div className="text-center">
+            <Link to="#pricing" className="btn-primary">See pricing</Link>
           </div>
+        </div>
+
+        <div className="grid md:grid-cols-3 gap-8 mb-12">
+          <div className="text-center">
+            <div className="text-5xl mb-4">📋</div>
+            <h5 className="font-bold text-lg mb-2">Listing & advertising platform</h5>
+          </div>
+          <div className="text-center">
+            <div className="text-5xl mb-4">💳</div>
+            <h5 className="font-bold text-lg mb-2">No buyer–seller payments processed</h5>
+          </div>
+          <div className="text-center">
+            <div className="text-5xl mb-4">📈</div>
+            <h5 className="font-bold text-lg mb-2">Grows from solo to enterprise</h5>
+          </div>
+        </div>
+
+        <div className="grid md:grid-cols-4 gap-6">
+          <div className="card p-6">
+            <h5 className="font-bold mb-3">Listings first</h5>
+            <p className="text-gray-600 text-sm">Create clear adverts with images and contact options.</p>
+          </div>
+          <div className="card p-6">
+            <h5 className="font-bold mb-3">No escrow</h5>
+            <p className="text-gray-600 text-sm">We don't process buyer–seller payments — those remain private.</p>
+          </div>
+          <div className="card p-6">
+            <h5 className="font-bold mb-3">Business-ready</h5>
+            <p className="text-gray-600 text-sm">Branding, grouped listings, and boosted visibility as you grow.</p>
+          </div>
+          <div className="card p-6">
+            <h5 className="font-bold mb-3">Global roadmap</h5>
+            <p className="text-gray-600 text-sm">International expansion with PayPal for platform fees abroad.</p>
+          </div>
+        </div>
+      </section>
+
+      {/* Pricing Section */}
+      <section id="pricing" className="bg-gray-100 py-16 px-4">
+        <div className="max-w-7xl mx-auto">
+          <h3 className="text-3xl font-bold text-center mb-4 aurora-text">Pricing</h3>
+          <p className="text-center text-gray-600 mb-12">Start free. Scale when you're ready.</p>
+          
+          <div className="grid md:grid-cols-4 gap-6">
+            <div className="card p-8">
+              <h4 className="text-2xl font-bold mb-2">Free</h4>
+              <p className="text-4xl font-bold text-purple-600 mb-4">R0</p>
+              <p className="text-gray-600 mb-6">Basic listings for everyone</p>
+              <ul className="space-y-2 mb-6 text-sm">
+                <li>✓ Post standard adverts</li>
+                <li>✓ Local discovery</li>
+                <li>✓ Profile verification</li>
+              </ul>
+              <Link to="/register" className="btn-primary w-full block text-center">Get started</Link>
+            </div>
+
+            <div className="card p-8">
+              <h4 className="text-2xl font-bold mb-2">Premium</h4>
+              <p className="text-4xl font-bold text-purple-600 mb-4">R49–R99/mo</p>
+              <p className="text-gray-600 mb-6">More reach and tools</p>
+              <ul className="space-y-2 mb-6 text-sm">
+                <li>✓ Boosted placement</li>
+                <li>✓ Priority exposure</li>
+                <li>✓ Multiple active ads</li>
+              </ul>
+              <Link to="/register" className="btn-primary w-full block text-center">Upgrade</Link>
+            </div>
+
+            <div className="card p-8 ring-2 ring-purple-600">
+              <h4 className="text-2xl font-bold mb-2">Business</h4>
+              <p className="text-4xl font-bold text-purple-600 mb-4">R199–R299/mo</p>
+              <p className="text-gray-600 mb-6">For SMEs</p>
+              <ul className="space-y-2 mb-6 text-sm">
+                <li>✓ Branding options</li>
+                <li>✓ Bulk listings</li>
+                <li>✓ Team access (soon)</li>
+              </ul>
+              <Link to="/register" className="btn-primary w-full block text-center">Choose plan</Link>
+            </div>
+
+            <div className="card p-8">
+              <h4 className="text-2xl font-bold mb-2">Enterprise</h4>
+              <p className="text-4xl font-bold text-purple-600 mb-4">Custom</p>
+              <p className="text-gray-600 mb-6">For agencies & large orgs</p>
+              <ul className="space-y-2 mb-6 text-sm">
+                <li>✓ Account manager</li>
+                <li>✓ API & bulk tools</li>
+                <li>✓ Custom placements</li>
+              </ul>
+              <Link to="/contact" className="btn-outline w-full block text-center">Contact us</Link>
+            </div>
+          </div>
+
+          <p className="text-center text-sm text-gray-600 mt-8">
+            Platform-related payments are processed via PayFast. Buyer–seller payments happen privately outside the platform.
+          </p>
+        </div>
+      </section>
+
+      {/* Roadmap Section */}
+      <section id="roadmap" className="max-w-7xl mx-auto px-4 py-16">
+        <h3 className="text-3xl font-bold text-center mb-4 aurora-text">Roadmap</h3>
+        <p className="text-center text-gray-600 mb-12">Future growth & international rollout</p>
+        
+        <div className="max-w-4xl mx-auto">
+          <p className="text-lg text-gray-700 leading-relaxed mb-8">
+            We're launching in South Africa and expanding internationally under the Cosmoshift brand. As we go abroad, 
+            PayPal will be added for subscriptions and feature upgrades. The platform will introduce more sections over time — 
+            services, jobs, rentals, and community notices — always with clear rules and verification.
+          </p>
+
+          <ul className="space-y-3 text-gray-700">
+            <li className="flex items-start">
+              <span className="text-purple-600 mr-2">✓</span>
+              Sections for services, jobs, rentals, and community
+            </li>
+            <li className="flex items-start">
+              <span className="text-purple-600 mr-2">✓</span>
+              Enhanced moderation & verified badges
+            </li>
+            <li className="flex items-start">
+              <span className="text-purple-600 mr-2">✓</span>
+              Bulk tools and APIs for businesses
+            </li>
+            <li className="flex items-start">
+              <span className="text-purple-600 mr-2">✓</span>
+              PayPal support for international users
+            </li>
+          </ul>
         </div>
       </section>
 
       {/* Footer */}
       <footer className="footer">
         <div className="max-w-7xl mx-auto px-4">
-          <div className="grid md:grid-cols-4 gap-8 mb-8">
-            <div>
-              <h5 className="font-bold text-lg mb-4 flex items-center">
-                <span className="text-2xl mr-2">🌌</span>
-                Tradepost
-              </h5>
-              <p className="text-gray-400">
-                South Africa's premier marketplace for buying, selling, and connecting.
-              </p>
-            </div>
-            
-            <div>
-              <h5 className="font-bold text-lg mb-4">Quick Links</h5>
-              <ul className="space-y-2 text-gray-400">
-                <li><Link to="/browse" className="hover:text-white">Browse Listings</Link></li>
-                <li><Link to="/register" className="hover:text-white">Sign Up</Link></li>
-                <li><Link to="/create-listing" className="hover:text-white">Post Listing</Link></li>
-              </ul>
-            </div>
-            
-            <div>
-              <h5 className="font-bold text-lg mb-4">Support</h5>
-              <ul className="space-y-2 text-gray-400">
-                <li><a href="#" className="hover:text-white">Help Center</a></li>
-                <li><a href="#" className="hover:text-white">Safety Tips</a></li>
-                <li><a href="#" className="hover:text-white">Contact Us</a></li>
-              </ul>
-            </div>
-            
-            <div>
-              <h5 className="font-bold text-lg mb-4">Legal</h5>
-              <ul className="space-y-2 text-gray-400">
-                <li><a href="#" className="hover:text-white">Terms & Conditions</a></li>
-                <li><a href="#" className="hover:text-white">Privacy Policy</a></li>
-                <li><a href="#" className="hover:text-white">Cookie Policy</a></li>
-              </ul>
-            </div>
+          <div className="text-center mb-8">
+            <p className="text-gray-400 mb-4">
+              © 2025 Cosmoshift — Building connections that matter.
+            </p>
+            <a href="https://cosmoshift.app" className="text-purple-400 hover:text-purple-300">
+              Back to Cosmoshift
+            </a>
           </div>
           
-          <div className="border-t border-gray-800 pt-8 text-center text-gray-400">
-            <p>&copy; 2025 Cosmoshift - Tradepost. All rights reserved.</p>
+          <div className="border-t border-gray-800 pt-8 flex justify-center space-x-6 text-sm">
+            <Link to="/refunds" className="text-gray-400 hover:text-white">Refunds</Link>
+            <Link to="/cancellations" className="text-gray-400 hover:text-white">Cancellations</Link>
+            <Link to="/terms" className="text-gray-400 hover:text-white">Terms</Link>
+            <Link to="/privacy" className="text-gray-400 hover:text-white">Privacy</Link>
+            <Link to="/no-affiliates" className="text-gray-400 hover:text-white">No Affiliate Programs</Link>
+            <Link to="/contact" className="text-gray-400 hover:text-white">Contact</Link>
           </div>
         </div>
       </footer>
