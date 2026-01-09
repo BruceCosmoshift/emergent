@@ -13,6 +13,12 @@ import Dashboard from './pages/Dashboard';
 import ProfilePage from './pages/ProfilePage';
 import VerificationPage from './pages/VerificationPage';
 import SafetyAlertsPage from './pages/SafetyAlertsPage';
+import RefundsPage from './pages/RefundsPage';
+import CancellationsPage from './pages/CancellationsPage';
+import TermsPage from './pages/TermsPage';
+import PrivacyPage from './pages/PrivacyPage';
+import NoAffiliatesPage from './pages/NoAffiliatesPage';
+import ContactPage from './pages/ContactPage';
 
 // API configuration
 const API_URL = process.env.REACT_APP_BACKEND_URL || 'http://localhost:8001';
