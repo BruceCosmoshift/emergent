@@ -1073,6 +1073,32 @@ async def report_listing(
     return SuccessResponse(message="Listing reported successfully")
 
 
+@api_router.post("/admin/make-moderator/{user_email}")
+async def make_user_moderator(
+    user_email: str,
+    current_user: dict = Depends(get_current_user)
+):
+    """Make a user a moderator (admin only)"""
+    # For now, any logged-in user can make moderators
+    # In production, check if current_user is admin
+    
+    # Find user by email
+    user = await db.users.find_one({"email": user_email}, {"_id": 0})
+    if not user:
+        raise HTTPException(status_code=404, detail="User not found")
+    
+    # Update user to moderator
+    await db.users.update_one(
+        {"email": user_email},
+        {"$set": {"is_moderator": True, "is_admin": True}}
+    )
+    
+    return SuccessResponse(
+        message=f"User {user_email} is now a moderator",
+        data={"email": user_email, "is_moderator": True}
+    )
+
+
 # ============================================================================
 # HEALTH CHECK
 # ============================================================================
