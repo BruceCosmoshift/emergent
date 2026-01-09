@@ -68,29 +68,33 @@ function VerificationPage() {
 
     try {
       const token = localStorage.getItem('access_token');
-      const response = await fetch(`${API_URL}/api/verification/business-document`, {
+      
+      // Send as query parameters
+      const params = new URLSearchParams({
+        cipc_number: cipcNumber,
+        company_name: companyName,
+        document_text: businessDocText
+      });
+      
+      const response = await fetch(`${API_URL}/api/verification/business-document?${params}`, {
         method: 'POST',
         headers: {
-          'Content-Type': 'application/json',
           'Authorization': `Bearer ${token}`
-        },
-        body: JSON.stringify({
-          cipc_number: cipcNumber,
-          company_name: companyName,
-          document_text: businessDocText
-        })
+        }
       });
 
       const data = await response.json();
 
       if (response.ok) {
         setSuccess(true);
-        alert(data.verified ? 'Business verified!' : 'Verification submitted for review.');
+        alert(data.verified ? '✅ Business verified!' : '⏳ Verification submitted for review.');
+        window.location.reload();
       } else {
         setError(data.detail || 'Verification failed');
       }
     } catch (err) {
       setError('Network error. Please try again.');
+      console.error('Business verification error:', err);
     } finally {
       setLoading(false);
     }
