@@ -194,8 +194,8 @@ function VerificationPage() {
                 </ul>
               </div>
 
-              <button type="submit" className="btn-primary w-full" disabled={loading}>
-                {loading ? 'Verifying...' : 'Submit Verification'}
+              <button type="submit" className="btn-primary w-full" disabled={loading || success}>
+                {loading ? 'Verifying...' : success ? '✅ Verified - Reloading...' : 'Submit Verification'}
               </button>
             </form>
           ) : (
