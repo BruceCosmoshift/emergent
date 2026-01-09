@@ -70,19 +70,51 @@ function SafetyAlertsPage() {
         </div>
 
         {/* Alert Type Filters */}
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
-          {alertTypes.map(type => (
+        <div className="mb-4">
+          <div className="flex justify-between items-center mb-4">
+            <h4 className="font-semibold">Filter by Type:</h4>
             <button
-              key={type.id}
-              onClick={() => setFilterType(filterType === type.id ? '' : type.id)}
-              className={`card p-4 text-center transition ${
-                filterType === type.id ? 'ring-2 ring-purple-600' : ''
+              onClick={() => setFilterType('')}
+              className={`px-4 py-2 rounded-lg font-medium ${
+                !filterType ? 'bg-purple-600 text-white' : 'bg-gray-200 text-gray-700 hover:bg-gray-300'
               }`}
             >
-              <div className="text-3xl mb-2">{type.icon}</div>
-              <div className="font-semibold text-sm">{type.name}</div>
+              All Alerts
             </button>
-          ))}
+          </div>
+          
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
+            {alertTypes.map(type => (
+              <button
+                key={type.id}
+                onClick={() => setFilterType(filterType === type.id ? '' : type.id)}
+                className={`card p-4 text-center transition ${
+                  filterType === type.id ? 'ring-2 ring-purple-600' : ''
+                }`}
+              >
+                <div className="text-3xl mb-2">{type.icon}</div>
+                <div className="font-semibold text-sm">{type.name}</div>
+              </button>
+            ))}
+          </div>
+
+          {/* Distance Filter */}
+          <div className="flex items-center space-x-4">
+            <label className="font-semibold">Distance Filter:</label>
+            <select
+              value={distanceFilter}
+              onChange={(e) => setDistanceFilter(e.target.value)}
+              className="input max-w-xs"
+            >
+              <option value="all">All Distances</option>
+              <option value="5">Within 5 km</option>
+              <option value="10">Within 10 km</option>
+              <option value="25">Within 25 km</option>
+              <option value="50">Within 50 km</option>
+              <option value="100">Within 100 km</option>
+            </select>
+            <p className="text-sm text-gray-600">(Distance from your location - coming soon)</p>
+          </div>
         </div>
 
         {/* Alerts List */}
