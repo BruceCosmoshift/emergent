@@ -170,6 +170,35 @@ function CreateListing() {
             ></textarea>
           </div>
 
+          <div>
+            <label className="block text-gray-700 font-medium mb-2">Images (Max 5)</label>
+            <input
+              type="file"
+              accept="image/*"
+              multiple
+              onChange={handleImageChange}
+              className="input"
+            />
+            <p className="text-sm text-gray-500 mt-1">Upload up to 5 images (JPG, PNG)</p>
+            
+            {imagePreview.length > 0 && (
+              <div className="grid grid-cols-3 gap-4 mt-4">
+                {imagePreview.map((preview, index) => (
+                  <div key={index} className="relative">
+                    <img src={preview} alt={`Preview ${index + 1}`} className="w-full h-32 object-cover rounded" />
+                    <button
+                      type="button"
+                      onClick={() => removeImage(index)}
+                      className="absolute top-1 right-1 bg-red-500 text-white rounded-full w-6 h-6 flex items-center justify-center hover:bg-red-600"
+                    >
+                      ×
+                    </button>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+
           <div className="grid md:grid-cols-2 gap-4">
             <div>
               <label className="block text-gray-700 font-medium mb-2">Price (ZAR)</label>
