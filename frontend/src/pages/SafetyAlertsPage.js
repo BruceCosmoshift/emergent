@@ -265,20 +265,6 @@ function CreateAlertModal({ onClose }) {
             </div>
 
             <div>
-              <label className="block font-medium mb-2">Alert Radius (km)</label>
-              <input
-                type="number"
-                className="input"
-                value={formData.radius_km}
-                onChange={(e) => setFormData({...formData, radius_km: parseFloat(e.target.value)})}
-                min="1"
-                max="100"
-              />
-            </div>
-          </div>
-
-          <div className="grid md:grid-cols-2 gap-4">
-            <div>
               <label className="block font-medium mb-2">Town/City</label>
               <input
                 type="text"
@@ -288,7 +274,9 @@ function CreateAlertModal({ onClose }) {
                 required
               />
             </div>
-            <div>
+          </div>
+
+          <div>
               <label className="block font-medium mb-2">Province</label>
               <select
                 className="input"
