@@ -180,6 +180,7 @@ function VerificationPage() {
                   onChange={(e) => setDocumentText(e.target.value)}
                   placeholder="Paste text from your ID document here (include your ID number)..."
                   required
+                  disabled={success}
                 ></textarea>
                 <p className="text-sm text-gray-500 mt-1">In production, you would upload an ID photo</p>
               </div>
