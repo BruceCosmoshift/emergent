@@ -174,7 +174,7 @@ function CreateAlertModal({ onClose }) {
     description: '',
     severity: 'medium',
     location: { town: '', province: 'Gauteng' },
-    radius_km: 10
+    radius_km: 10  // Default, not shown to user
   });
   const [loading, setLoading] = useState(false);
 
