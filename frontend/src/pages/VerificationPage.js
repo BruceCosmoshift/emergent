@@ -25,16 +25,18 @@ function VerificationPage() {
 
     try {
       const token = localStorage.getItem('access_token');
-      const response = await fetch(`${API_URL}/api/verification/id-document`, {
+      
+      // Send as query parameters instead of JSON body
+      const params = new URLSearchParams({
+        id_number: idNumber,
+        document_text: documentText
+      });
+      
+      const response = await fetch(`${API_URL}/api/verification/id-document?${params}`, {
         method: 'POST',
         headers: {
-          'Content-Type': 'application/json',
           'Authorization': `Bearer ${token}`
-        },
-        body: JSON.stringify({
-          id_number: idNumber,
-          document_text: documentText
-        })
+        }
       });
 
       const data = await response.json();
@@ -42,15 +44,18 @@ function VerificationPage() {
       if (response.ok) {
         setSuccess(true);
         if (data.verified && data.age_verified) {
-          alert('Verification successful! You are now age-verified.');
+          alert('✅ Verification successful! You are now age-verified.');
+          // Reload to update user state
+          window.location.reload();
         } else {
-          alert('Verification submitted. Please wait for manual review.');
+          alert('⏳ Verification submitted. Please wait for manual review.');
         }
       } else {
         setError(data.detail || 'Verification failed');
       }
     } catch (err) {
       setError('Network error. Please try again.');
+      console.error('Verification error:', err);
     } finally {
       setLoading(false);
     }
