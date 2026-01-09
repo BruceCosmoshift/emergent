@@ -118,9 +118,9 @@ function VerificationPage() {
         <h1 className="text-3xl font-bold mb-2 aurora-text">Account Verification</h1>
         <p className="text-gray-600 mb-8">Verify your identity to unlock age-restricted content and build trust</p>
 
-        {success && (
-          <div className="alert alert-success mb-6">
-            ✅ Verification submitted successfully!
+        {success && verificationStatus && (
+          <div className={`alert mb-6 ${verificationStatus.verified ? 'alert-success' : 'alert-info'}`}>
+            {verificationStatus.message}
           </div>
         )}
 
